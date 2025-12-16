@@ -1,0 +1,179 @@
+1. Генератор парних чисел у діапазоні
+def even_in_range(start: int, end: int):
+    for x in range(start, end + 1):
+        if x % 2 == 0:
+            yield x
+
+
+for n in even_in_range(3, 10):
+    print(n, end=" ")
+# 4 6 8 10
+
+print(list(even_in_range(1, 7)))
+# [2, 4, 6]
+
+
+2. Ітератор з пропуском елементів
+class SkipIterator:
+    def __init__(self, data: list, step: int):
+        self.data = data
+        self.step = step
+        self.index = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.index >= len(self.data):
+            raise StopIteration
+        value = self.data[self.index]
+        self.index += self.step
+        return value
+
+
+it = SkipIterator([10, 20, 30, 40, 50], step=2)
+for x in it:
+    print(x)
+# 10 30 50
+
+
+
+3. Генератор підрядків фіксованої довжини
+def substrings(s: str, k: int):
+    if k > len(s):
+        return
+    for i in range(len(s) - k + 1):
+        yield s[i:i+k]
+
+
+for sub in substrings("abcdef", 3):
+    print(sub)
+# abc bcd cde def
+
+
+
+4. Агрегація списку кортежів у словник
+def aggregate_pairs(pairs: list[tuple[str, int]]) -> dict[str, int]:
+    result = {}
+    for key, value in pairs:
+        result[key] = result.get(key, 0) + value
+    return result
+
+
+pairs = [("apple", 3), ("banana", 5), ("apple", 2), ("orange", 4)]
+print(aggregate_pairs(pairs))
+# {'apple': 5, 'banana': 5, 'orange': 4}
+
+
+
+5. Генератор для плаского обходу вкладених списків
+def flatten(data):
+    for item in data:
+        if isinstance(item, list):
+            yield from flatten(item)
+        else:
+            yield item
+
+
+data = [1, [2, 3], [4, [5, 6]], 7]
+print(list(flatten(data)))
+# [1, 2, 3, 4, 5, 6, 7]
+
+
+
+6. Словник ↔ список кортежів
+def dict_to_tuples(d: dict) -> list[tuple]:
+    return [(k, v) for k, v in d.items()]
+
+
+def tuples_to_dict(pairs: list[tuple]) -> dict:
+    result = {}
+    for k, v in pairs:
+        result[k] = v
+    return result
+
+
+
+d = {"a": 1, "b": 2}
+pairs = dict_to_tuples(d)
+print(pairs)
+print(tuples_to_dict(pairs))
+
+
+
+7. Фільтрація словника через генератор
+def filter_dict(d: dict[str, int], threshold: int) -> dict[str, int]:
+    return {k: v for k, v in d.items() if v > threshold}
+
+
+products = {
+    "apple": 25,
+    "banana": 40,
+    "orange": 30,
+    "kiwi": 55,
+}
+
+print(filter_dict(products, 30))
+# {'banana': 40, 'kiwi': 55}
+
+
+
+8. Генератор імен та оцінок
+def name_score_pairs(names: list[str], scores: dict[str, int]):
+    """
+    Повертає (name, score) лише для імен, які є у словнику scores.
+    """
+    for name in names:
+        if name in scores:
+            yield (name, scores[name])
+
+
+names = ["Іван", "Ольга", "Богдан"]
+scores = {"Іван": 90, "Ольга": 85, "Богдан": 78}
+
+print(list(name_score_pairs(names, scores)))
+
+
+
+9. Ітератор з фільтрацією ключів словника
+class KeyFilterIterator:
+    def __init__(self, d: dict, allowed_keys):
+        self.items = [(k, d[k]) for k in allowed_keys if k in d]
+        self.index = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.index >= len(self.items):
+            raise StopIteration
+        value = self.items[self.index]
+        self.index += 1
+        return value
+
+
+
+d = {"a": 1, "b": 2, "c": 3}
+allowed = {"b", "c", "x"}
+
+for item in KeyFilterIterator(d, allowed):
+    print(item)
+# ('b', 2), ('c', 3)
+
+
+
+10. Генератор статистики (running stats)
+def running_stats(numbers: list[float]):
+    total = 0
+    count = 0
+    for x in numbers:
+        count += 1
+        total += x
+        yield (count, total, total / count)
+
+
+for stat in running_stats([10, 20, 30]):
+    print(stat)
+# (1, 10, 10.0)
+# (2, 30, 15.0)
+# (3, 60, 20.0)
